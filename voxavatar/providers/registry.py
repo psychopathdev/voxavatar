@@ -33,3 +33,8 @@ def get(name: str) -> Any:
         return _PROVIDERS[name]
     except KeyError as exc:
         raise ProviderNotFound(name) from exc
+
+
+def list_providers() -> list[str]:
+    """Return the names of every registered provider, sorted alphabetically."""
+    return sorted(_PROVIDERS)
