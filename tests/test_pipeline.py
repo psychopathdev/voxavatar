@@ -50,3 +50,16 @@ def test_on_event_callback_fires() -> None:
     pipeline.on_event(seen.append)
     consumed = list(pipeline.run(_fake_mic()))
     assert len(seen) == len(consumed)
+
+
+def test_cancel_stops_after_first_chunk() -> None:
+    pipeline = Pipeline()
+    pipeline._asr._transcripts = ["one. two. three. four."]  # noqa: SLF001
+    events: list[object] = []
+    for ev in pipeline.run(_fake_mic()):
+        events.append(ev)
+        if isinstance(ev, AudioEvent):
+            pipeline.cancel()  # barge-in after the first audio chunk
+    chunks = [e for e in events if isinstance(e, ResponseChunkEvent)]
+    assert len(chunks) == 1
+
