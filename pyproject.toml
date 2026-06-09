@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "voxavatar"
+description = "Voice-LLM digital human orchestration: ASR/LLM/TTS providers, phoneme-to-viseme timelines, streaming pipeline."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.9"
+dynamic = ["version"]
+authors = [{ name = "psychopath" }]
+keywords = ["voice", "llm", "digital-human", "avatar", "lip-sync", "viseme", "tts", "asr"]
+dependencies = []
+
+[tool.setuptools.dynamic]
+version = { attr = "voxavatar._version.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["voxavatar*"]
