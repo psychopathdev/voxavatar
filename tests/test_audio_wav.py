@@ -41,3 +41,9 @@ def test_rejects_8bit(tmp_path: Path) -> None:
         w.writeframes(b"\x80\x80")
     with pytest.raises(AudioFormatError, match="16-bit"):
         read_wav(path)
+
+
+def test_write_clamps_out_of_range(tmp_path: Path) -> None:
+    path = str(tmp_path / "clip.wav")
+    write_wav(path, AudioBuffer(samples=(40_000, -40_000), sample_rate=16_000))
+    assert read_wav(path).samples == (32767, -32768)
