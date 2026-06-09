@@ -7,6 +7,7 @@ callers look up implementations by name.
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Iterator
 from typing import Protocol
 
 from voxavatar.types import AudioBuffer
@@ -19,4 +20,24 @@ class ASRProvider(Protocol):
 
     def transcribe(self, audio: AudioBuffer) -> str:
         """Return the transcript for the supplied buffer."""
+        ...
+
+
+class LLMProvider(Protocol):
+    """A chat-completion style language-model backend."""
+
+    name: str
+
+    def complete(self, prompt: str, history: Iterable[tuple[str, str]] = ()) -> Iterator[str]:
+        """Yield token-by-token completion tokens for the prompt."""
+        ...
+
+
+class TTSProvider(Protocol):
+    """A text-to-speech synthesizer."""
+
+    name: str
+
+    def synthesize(self, text: str, sample_rate: int = 16_000) -> AudioBuffer:
+        """Return synthesized audio for ``text``."""
         ...
