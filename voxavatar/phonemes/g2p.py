@@ -8,6 +8,8 @@ mouth shapes.
 
 from __future__ import annotations
 
+from functools import lru_cache
+
 # Multi-character digraphs are matched first so that "sh", "ch", "th", "ng"
 # produce a single phoneme instead of two unrelated ones.
 _DIGRAPHS: dict[str, str] = {
@@ -54,6 +56,11 @@ _LETTER_TO_PHONEME: dict[str, str] = {
 
 def g2p_word(word: str) -> list[str]:
     """Return the phonemes for a single word."""
+    return list(_g2p_cached(word))
+
+
+@lru_cache(maxsize=4096)
+def _g2p_cached(word: str) -> tuple[str, ...]:
     out: list[str] = []
     s = word.lower()
     # Silent-e heuristic: a trailing 'e' after a consonant lengthens the vowel
@@ -87,4 +94,4 @@ def g2p_word(word: str) -> list[str]:
         if ph is not None:
             out.append(ph)
         i += 1
-    return out
+    return tuple(out)
