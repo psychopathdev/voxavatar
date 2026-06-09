@@ -9,8 +9,14 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 
+from voxavatar.dialogue.segmenter import StreamSegmenter
+from voxavatar.dialogue.session import Session
 from voxavatar.pipeline.config import PipelineConfig
-from voxavatar.pipeline.events import PipelineEvent, TranscriptEvent
+from voxavatar.pipeline.events import (
+    PipelineEvent,
+    ResponseChunkEvent,
+    TranscriptEvent,
+)
 from voxavatar.providers.registry import get
 from voxavatar.types import AudioBuffer
 
@@ -23,8 +29,26 @@ class Pipeline:
         self._asr = get(self.config.asr)()
         self._llm = get(self.config.llm)()
         self._tts = get(self.config.tts)()
+        self._session = Session()
 
     def run(self, audio: AudioBuffer) -> Iterator[PipelineEvent]:
         """Process one user utterance, yielding events as they're produced."""
         transcript = self._asr.transcribe(audio)
+        self._session.add_user(transcript)
         yield TranscriptEvent(text=transcript)
+
+        # Stream the LLM response through the segmenter so we can start TTS on
+        # the first complete sentence without waiting for the full reply.
+        segmenter = StreamSegmenter(first_strict=self.config.first_strict)
+        response_parts: list[str] = []
+        index = 0
+        for token in self._llm.complete(transcript, self._session.history_pairs()):
+            for sentence in segmenter.feed(token):
+                response_parts.append(sentence)
+                yield ResponseChunkEvent(text=sentence, index=index)
+                index += 1
+        for sentence in segmenter.flush():
+            response_parts.append(sentence)
+            yield ResponseChunkEvent(text=sentence, index=index)
+            index += 1
+        self._session.set_assistant(" ".join(response_parts))
