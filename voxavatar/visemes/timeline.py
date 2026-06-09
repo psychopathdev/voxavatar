@@ -59,7 +59,7 @@ class VisemeTimeline:
                 tail = v.end_s - t
                 if tail < release_s:
                     weight *= tail / release_s
-                return {v.name: weight}
+                return {v.name: max(0.0, min(1.0, weight))}
         return {}
 
     def to_json(self, indent: int | None = 2) -> str:
