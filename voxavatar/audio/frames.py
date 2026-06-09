@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+import math
+from collections.abc import Iterator, Sequence
 
 from voxavatar.types import AudioBuffer
 
@@ -25,3 +26,14 @@ def chunk(buf: AudioBuffer, frame_ms: int = 20, overlap_ms: int = 0) -> Iterator
         yield AudioBuffer(samples=buf.samples[start : start + win], sample_rate=buf.sample_rate)
         if start + win >= n:
             return
+
+
+def rms(samples: Sequence[int]) -> float:
+    """Root-mean-square of a sample window, normalized to [0, 1].
+
+    Useful as a cheap proxy for "loudness" — see :mod:`voxavatar.audio.vad`.
+    """
+    if not samples:
+        return 0.0
+    s = sum(x * x for x in samples) / len(samples)
+    return math.sqrt(s) / 32768.0
