@@ -47,3 +47,54 @@ def split_sentences(text: str, first_strict: bool = True) -> list[str]:
     if rem:
         out.append(rem)
     return out
+
+
+class StreamSegmenter:
+    """Incremental segmenter for streaming LLM tokens.
+
+    ``feed`` accepts a token (or any text chunk) and yields any complete
+    segments that became available. ``flush`` releases the trailing buffer.
+    """
+
+    def __init__(self, first_strict: bool = True) -> None:
+        self._first_strict = first_strict
+        self._buf: list[str] = []
+        self._first_seen = False
+
+    def feed(self, chunk: str) -> list[str]:
+        self._buf.append(chunk)
+        full = "".join(self._buf)
+        segments = split_sentences(full, first_strict=self._first_strict and not self._first_seen)
+        if not segments:
+            return []
+        # If the buffer doesn't end on a terminator, the last segment is
+        # still in flight — keep it for the next feed().
+        last_complete = len(segments)
+        if full and full[-1] not in _RELAXED:
+            last_complete -= 1
+        if last_complete <= 0:
+            return []
+        emitted = segments[:last_complete]
+        # Compute how many chars to drop from the buffer. Whitespace between
+        # segments is consumed too.
+        consumed = 0
+        s_iter = iter(emitted)
+        target = next(s_iter, None)
+        for i, c in enumerate(full):
+            if target is None:
+                consumed = i
+                break
+            if not target:
+                target = next(s_iter, None)
+                continue
+            if c == target[0]:
+                target = target[1:]
+            consumed = i + 1
+        self._buf = [full[consumed:]]
+        self._first_seen = True
+        return emitted
+
+    def flush(self) -> list[str]:
+        full = "".join(self._buf).strip()
+        self._buf = []
+        return [full] if full else []
