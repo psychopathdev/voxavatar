@@ -10,7 +10,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any, TypeVar
 
-from voxavatar.exceptions import ProviderNotFound
+from voxavatar.exceptions import DuplicateProvider, ProviderNotFound
 
 T = TypeVar("T")
 
@@ -21,6 +21,8 @@ def register(name: str) -> Callable[[type[T]], type[T]]:
     """Class decorator: register an instance class under ``name``."""
 
     def decorator(cls: type[T]) -> type[T]:
+        if name in _PROVIDERS:
+            raise DuplicateProvider(f"provider {name!r} already registered")
         _PROVIDERS[name] = cls
         return cls
 
