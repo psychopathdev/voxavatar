@@ -19,8 +19,10 @@ class Session:
 
     system_prompt: str = ""
     turns: list[Turn] = field(default_factory=list)
+    _cancelled: bool = False
 
     def add_user(self, text: str) -> None:
+        self._cancelled = False
         self.turns.append(Turn(user=text))
 
     def set_assistant(self, text: str) -> None:
@@ -31,3 +33,16 @@ class Session:
     def history_pairs(self) -> list[tuple[str, str]]:
         """The history in (user, assistant) tuple form, useful for LLM context."""
         return [(t.user, t.assistant) for t in self.turns]
+
+    # ── Barge-in ────────────────────────────────────────────────────────────
+    def cancel_current_turn(self) -> None:
+        """Mark the in-flight turn as cancelled.
+
+        Producers (LLM streams, TTS workers) should poll :meth:`is_cancelled`
+        and exit early when it's true. The session can be re-used for a fresh
+        turn afterwards.
+        """
+        self._cancelled = True
+
+    def is_cancelled(self) -> bool:
+        return self._cancelled
