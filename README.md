@@ -4,4 +4,58 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
 
-A small toolkit for voice-LLM digital human apps.
+**voxavatar** is a small, dependency-free toolkit for building *voice-driven
+digital humans* in Python: the glue between speech recognition, an LLM, speech
+synthesis, and the **lip-sync** that makes an avatar's mouth move.
+
+It does not ship its own ASR/LLM/TTS models. Instead it gives you:
+
+- clean **provider protocols** (`ASRProvider`, `LLMProvider`, `TTSProvider`) and
+  a registry, so real backends drop in behind a stable interface;
+- a streaming **pipeline** that turns one user utterance into a stream of
+  transcript → response → audio → **viseme** events;
+- a real grapheme→phoneme→**viseme timeline** generator (Oculus OVR15 visemes,
+  with an ARKit 52-blendshape exporter for Unity/Unreal);
+- deterministic **reference backends** so the whole thing runs and tests
+  offline, with no API keys and nothing to download.
+
+## Install
+
+```bash
+pip install voxavatar
+```
+
+The core has **zero runtime dependencies** — just the Python standard library.
+
+## Quickstart
+
+```python
+from voxavatar import text_to_visemes
+
+timeline = text_to_visemes("hello world")
+print(timeline.to_json())
+```
+
+Or run the whole pipeline with the bundled reference providers:
+
+```python
+from voxavatar import Pipeline
+from voxavatar.types import AudioBuffer
+
+pipe = Pipeline()                       # mock_asr + echo_llm + sine_tts
+mic = AudioBuffer(samples=(0,) * 16000, sample_rate=16000)
+for event in pipe.run(mic):
+    print(event)
+```
+
+## CLI
+
+```bash
+voxavatar say "hello there" -o hello.wav --visemes hello.json
+voxavatar say "open wide" --arkit frames.csv      # ARKit blendshape CSV
+voxavatar providers                                # list registered backends
+```
+
+## License
+
+MIT — see [LICENSE](LICENSE).
