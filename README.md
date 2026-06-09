@@ -69,6 +69,23 @@ voxavatar say "open wide" --arkit frames.csv      # ARKit blendshape CSV
 voxavatar providers                                # list registered backends
 ```
 
+## Examples
+
+Runnable, dependency-free walkthroughs live in [`examples/`](examples/):
+
+1. `01_hello_session` — a minimal conversation `Session`
+2. `02_streaming_pipeline` — the full pipeline, event by event
+3. `03_text_to_visemes` — text → OVR15 viseme piano-roll
+4. `04_arkit_export` — ARKit blendshape CSV for Unity/Unreal
+5. `05_custom_provider` — register your own backend
+
+## Documentation
+
+- [Architecture](docs/architecture.md) — how the pieces fit together
+- [Usage](docs/usage.md) — recipes for the common tasks
+- [API reference](docs/api-reference.md) — the public surface
+- [Design notes](docs/design-notes.md) — why it's built this way
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
