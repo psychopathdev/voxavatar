@@ -37,3 +37,18 @@ Reference implementations: `MockASR`, `EchoLLM`, `SineTTS` — registered as
 `"mock_asr"`, `"echo_llm"`, `"sine_tts"`. Look them up with
 `get_provider(name)`; lookup is case-insensitive.
 
+## Visemes (`voxavatar.visemes`)
+
+| name | what |
+|------|------|
+| `OVR15` | the 15 Oculus viseme names, in canonical order |
+| `phoneme_to_viseme(ph)` | ARPABET phoneme → OVR15 name |
+| `vowel_openness(ph)` | 0–1 mouth openness for a vowel |
+| `build_from_phonemes(phonemes)` | `[Phoneme]` → `VisemeTimeline` |
+| `VisemeTimeline.sample(t)` | active weights at time `t` (with envelope) |
+| `VisemeTimeline.to_json()` | serialise the track |
+| `VisemeTimeline.coarticulate(blend)` | overlap neighbours for smoother motion |
+| `to_arkit_frames(tl, fps)` | per-frame ARKit blendshape dicts |
+| `write_arkit_csv(tl, fp, fps)` | stream an ARKit CSV |
+
+
