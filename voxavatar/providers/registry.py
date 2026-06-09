@@ -40,3 +40,8 @@ def get(name: str) -> Any:
 def list_providers() -> list[str]:
     """Return the names of every registered provider, sorted alphabetically."""
     return sorted(_PROVIDERS)
+
+
+# Friendlier public aliases re-exported from the package root.
+register_provider = register
+get_provider = get
