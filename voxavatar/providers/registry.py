@@ -1,6 +1,35 @@
 """Registry of named providers (ASR, LLM, TTS).
 
-Empty for now; ``register`` and lookup helpers land in a later commit.
+Backends register themselves with a string name; downstream code looks them
+up via :func:`get`. The registry is global on purpose — providers are
+process-wide singletons in practice.
 """
 
 from __future__ import annotations
+
+from collections.abc import Callable
+from typing import Any, TypeVar
+
+from voxavatar.exceptions import ProviderNotFound
+
+T = TypeVar("T")
+
+_PROVIDERS: dict[str, Any] = {}
+
+
+def register(name: str) -> Callable[[type[T]], type[T]]:
+    """Class decorator: register an instance class under ``name``."""
+
+    def decorator(cls: type[T]) -> type[T]:
+        _PROVIDERS[name] = cls
+        return cls
+
+    return decorator
+
+
+def get(name: str) -> Any:
+    """Look up a previously-registered provider class."""
+    try:
+        return _PROVIDERS[name]
+    except KeyError as exc:
+        raise ProviderNotFound(name) from exc
