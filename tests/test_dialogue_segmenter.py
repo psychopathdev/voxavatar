@@ -26,3 +26,15 @@ def test_stream_emits_complete_sentences() -> None:
         emitted.extend(seg.feed(tok))
     emitted.extend(seg.flush())
     assert emitted == ["Hello there.", "How are you?"]
+
+
+def test_relaxed_mode_splits_on_comma_after_first() -> None:
+    # first_strict=False lets even the first segment break on a comma.
+    assert split_sentences("a, b, c", first_strict=False) == ["a,", "b,", "c"]
+
+
+def test_flush_returns_trailing_text() -> None:
+    seg = StreamSegmenter()
+    assert seg.feed("no terminator yet") == []
+    assert seg.flush() == ["no terminator yet"]
+
