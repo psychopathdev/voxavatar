@@ -45,3 +45,9 @@ def write_wav(path: str, buf: AudioBuffer) -> None:
         w.setframerate(buf.sample_rate)
         data = b"".join(int(s).to_bytes(2, "little", signed=True) for s in buf.samples)
         w.writeframes(data)
+
+
+# TODO: browsers send audio as WebM/Opus over MediaRecorder, not WAV. Decoding
+# that needs a real codec (pyav / ffmpeg) which we deliberately keep out of the
+# zero-dependency core. A `voxavatar-webm` extra is the likely home for it.
+
