@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from voxavatar.pipeline.config import PipelineConfig
+from voxavatar.pipeline.core import Pipeline
 from voxavatar.pipeline.events import (
     AudioEvent,
     ErrorEvent,
@@ -11,7 +12,6 @@ from voxavatar.pipeline.events import (
     TranscriptEvent,
     VisemeEvent,
 )
-from voxavatar.pipeline.pipeline import Pipeline
 
 __all__ = [
     "AudioEvent",

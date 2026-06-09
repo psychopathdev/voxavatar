@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 from voxavatar.pipeline.config import PipelineConfig
+from voxavatar.pipeline.core import Pipeline
 from voxavatar.pipeline.events import (
     AudioEvent,
     ResponseChunkEvent,
     TranscriptEvent,
     VisemeEvent,
 )
-from voxavatar.pipeline.pipeline import Pipeline
 from voxavatar.types import AudioBuffer
 
 
