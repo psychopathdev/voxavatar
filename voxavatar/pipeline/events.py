@@ -39,6 +39,9 @@ class AudioEvent(PipelineEvent):
     audio: AudioBuffer
     index: int
 
+    def __repr__(self) -> str:  # pragma: no cover - debugging aid
+        return f"AudioEvent(index={self.index}, samples={len(self.audio.samples)})"
+
 
 @dataclass(frozen=True)
 class VisemeEvent(PipelineEvent):
