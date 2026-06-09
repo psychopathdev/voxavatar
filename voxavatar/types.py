@@ -27,3 +27,23 @@ class AudioBuffer:
     @property
     def duration_s(self) -> Seconds:
         return len(self.samples) / float(self.sample_rate) if self.sample_rate else 0.0
+
+
+@dataclass(frozen=True)
+class SpeechEvent:
+    """A detected speech segment, in time relative to its source buffer."""
+
+    start_s: Seconds
+    end_s: Seconds
+
+    @property
+    def duration_s(self) -> Seconds:
+        return self.end_s - self.start_s
+
+
+@dataclass(frozen=True)
+class TextEvent:
+    """A piece of text emitted by an ASR or LLM stage."""
+
+    text: str
+    is_final: bool = True
