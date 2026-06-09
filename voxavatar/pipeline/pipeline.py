@@ -13,6 +13,7 @@ from voxavatar.dialogue.segmenter import StreamSegmenter
 from voxavatar.dialogue.session import Session
 from voxavatar.pipeline.config import PipelineConfig
 from voxavatar.pipeline.events import (
+    AudioEvent,
     PipelineEvent,
     ResponseChunkEvent,
     TranscriptEvent,
@@ -45,10 +46,16 @@ class Pipeline:
         for token in self._llm.complete(transcript, self._session.history_pairs()):
             for sentence in segmenter.feed(token):
                 response_parts.append(sentence)
-                yield ResponseChunkEvent(text=sentence, index=index)
+                yield from self._emit_chunk(sentence, index)
                 index += 1
         for sentence in segmenter.flush():
             response_parts.append(sentence)
-            yield ResponseChunkEvent(text=sentence, index=index)
+            yield from self._emit_chunk(sentence, index)
             index += 1
         self._session.set_assistant(" ".join(response_parts))
+
+    def _emit_chunk(self, sentence: str, index: int) -> Iterator[PipelineEvent]:
+        """Emit the response/audio/viseme events for one sentence."""
+        yield ResponseChunkEvent(text=sentence, index=index)
+        audio = self._tts.synthesize(sentence, sample_rate=self.config.sample_rate)
+        yield AudioEvent(audio=audio, index=index)
