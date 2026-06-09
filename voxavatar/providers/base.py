@@ -31,7 +31,7 @@ class LLMProvider(Protocol):
     name: str
 
     def complete(self, prompt: str, history: Iterable[tuple[str, str]] = ()) -> Iterator[str]:
-        """Yield token-by-token completion tokens for the prompt."""
+        """Yield the completion one token at a time."""
         ...
 
 
