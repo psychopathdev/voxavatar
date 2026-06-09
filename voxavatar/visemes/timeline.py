@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+import json
+from dataclasses import asdict, dataclass, field
 
 
 @dataclass(frozen=True)
@@ -54,3 +55,11 @@ class VisemeTimeline:
                     weight *= tail / release_s
                 return {v.name: weight}
         return {}
+
+    def to_json(self, indent: int | None = 2) -> str:
+        """Serialize the timeline as JSON.
+
+        The output shape is intentionally flat — runtimes that consume the
+        timeline only need ``name``, ``start_s``, ``end_s``, ``intensity``.
+        """
+        return json.dumps({"visemes": [asdict(v) for v in self.visemes]}, indent=indent)
