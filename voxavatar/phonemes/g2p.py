@@ -8,6 +8,7 @@ mouth shapes.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from functools import lru_cache
 
 # Multi-character digraphs are matched first so that "sh", "ch", "th", "ng"
@@ -52,6 +53,38 @@ _LETTER_TO_PHONEME: dict[str, str] = {
     "y": "Y",
     "z": "Z",
 }
+
+
+@dataclass(frozen=True)
+class Phoneme:
+    """A phoneme with an estimated duration in seconds."""
+
+    symbol: str
+    duration_s: float = 0.08
+
+
+def g2p(text: str, default_duration: float = 0.08) -> list[Phoneme]:
+    """Phonemize a full piece of text.
+
+    Whitespace becomes a SIL phoneme; punctuation is ignored. Vowels get a
+    slightly longer default duration than consonants — a tiny hand-tuned bias
+    that makes the resulting viseme timeline feel more natural.
+    """
+    out: list[Phoneme] = []
+    for raw in text.split():
+        word = "".join(c for c in raw if c.isalpha())
+        if not word:
+            continue
+        for sym in g2p_word(word):
+            dur = default_duration * (1.4 if sym in _VOWEL_SET else 1.0)
+            out.append(Phoneme(symbol=sym, duration_s=dur))
+        out.append(Phoneme(symbol="SIL", duration_s=default_duration * 0.5))
+    return out
+
+
+_VOWEL_SET = frozenset(
+    {"AA", "AE", "AH", "AO", "AW", "AY", "EH", "ER", "EY", "IH", "IY", "OW", "OY", "UH", "UW"}
+)
 
 
 def g2p_word(word: str) -> list[str]:
