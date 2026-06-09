@@ -7,7 +7,7 @@ is far easier to test. Real deployments wrap each stage in their own executor.
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 
 from voxavatar.dialogue.segmenter import StreamSegmenter
 from voxavatar.dialogue.session import Session
@@ -35,12 +35,25 @@ class Pipeline:
         self._llm = get(self.config.llm)()
         self._tts = get(self.config.tts)()
         self._session = Session()
+        self._on_event: Callable[[PipelineEvent], None] | None = None
+
+    def on_event(self, callback: Callable[[PipelineEvent], None]) -> None:
+        """Register a side-effect callback invoked for every emitted event.
+
+        Handy for logging or metrics without having to wrap the iterator.
+        """
+        self._on_event = callback
+
+    def _publish(self, event: PipelineEvent) -> PipelineEvent:
+        if self._on_event is not None:
+            self._on_event(event)
+        return event
 
     def run(self, audio: AudioBuffer) -> Iterator[PipelineEvent]:
         """Process one user utterance, yielding events as they're produced."""
         transcript = self._asr.transcribe(audio)
         self._session.add_user(transcript)
-        yield TranscriptEvent(text=transcript)
+        yield self._publish(TranscriptEvent(text=transcript))
 
         # Stream the LLM response through the segmenter so we can start TTS on
         # the first complete sentence without waiting for the full reply.
@@ -65,12 +78,12 @@ class Pipeline:
         :class:`ErrorEvent` and continue with the next chunk rather than
         tearing down the whole utterance.
         """
-        yield ResponseChunkEvent(text=sentence, index=index)
+        yield self._publish(ResponseChunkEvent(text=sentence, index=index))
         try:
             audio = self._tts.synthesize(sentence, sample_rate=self.config.sample_rate)
-            yield AudioEvent(audio=audio, index=index)
+            yield self._publish(AudioEvent(audio=audio, index=index))
             if self.config.emit_visemes:
                 timeline = build_from_phonemes(g2p(sentence))
-                yield VisemeEvent(timeline=timeline, index=index)
+                yield self._publish(VisemeEvent(timeline=timeline, index=index))
         except Exception as exc:  # noqa: BLE001 - stage isolation is intentional
-            yield ErrorEvent(stage="tts", message=str(exc), index=index)
+            yield self._publish(ErrorEvent(stage="tts", message=str(exc), index=index))
