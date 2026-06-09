@@ -46,3 +46,15 @@ class Session:
 
     def is_cancelled(self) -> bool:
         return self._cancelled
+
+    def transcript(self) -> str:
+        """Render the conversation as a plain-text transcript."""
+        lines: list[str] = []
+        if self.system_prompt:
+            lines.append(f"[system] {self.system_prompt}")
+        for t in self.turns:
+            if t.user:
+                lines.append(f"[user] {t.user}")
+            if t.assistant:
+                lines.append(f"[assistant] {t.assistant}")
+        return "\n".join(lines)
