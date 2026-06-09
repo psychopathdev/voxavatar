@@ -30,3 +30,14 @@ def test_rejects_stereo(tmp_path: Path) -> None:
         w.writeframes(b"\x00\x00\x00\x00")
     with pytest.raises(AudioFormatError):
         read_wav(path)
+
+
+def test_rejects_8bit(tmp_path: Path) -> None:
+    path = str(tmp_path / "eight.wav")
+    with wave.open(path, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(1)  # 8-bit, not the PCM16 we require
+        w.setframerate(16_000)
+        w.writeframes(b"\x80\x80")
+    with pytest.raises(AudioFormatError, match="16-bit"):
+        read_wav(path)
