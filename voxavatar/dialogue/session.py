@@ -19,16 +19,28 @@ class Session:
 
     system_prompt: str = ""
     turns: list[Turn] = field(default_factory=list)
+    max_history: int | None = None
     _cancelled: bool = False
+
+    def with_system_prompt(self, prompt: str) -> Session:
+        """Set the system prompt and return ``self`` for chaining."""
+        self.system_prompt = prompt
+        return self
 
     def add_user(self, text: str) -> None:
         self._cancelled = False
         self.turns.append(Turn(user=text))
+        self._truncate()
 
     def set_assistant(self, text: str) -> None:
         if not self.turns:
             self.turns.append(Turn(user=""))
         self.turns[-1].assistant = text
+
+    def _truncate(self) -> None:
+        """Drop the oldest turns once history exceeds ``max_history``."""
+        if self.max_history is not None and len(self.turns) > self.max_history:
+            self.turns = self.turns[-self.max_history :]
 
     def history_pairs(self) -> list[tuple[str, str]]:
         """The history in (user, assistant) tuple form, useful for LLM context."""
