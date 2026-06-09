@@ -19,3 +19,12 @@ reply, which is what keeps a digital human feeling responsive.
 [viseme #0] 38 mouth shapes
 ```
 
+## No dependencies
+
+This example — like the whole library — runs on a clean Python install with
+nothing but the standard library. There is no `pip install numpy`, no model
+download, no network call. That is the point of the reference providers: you
+can build and CI the entire pipeline offline, then swap in real backends for
+production.
+
+
