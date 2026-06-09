@@ -14,9 +14,15 @@ from voxavatar.types import AudioBuffer
 class MockASR:
     name = "mock_asr"
 
-    def __init__(self, transcript: str = "hello") -> None:
-        self.transcript = transcript
+    def __init__(self, transcript: str | list[str] = "hello") -> None:
+        if isinstance(transcript, str):
+            self._transcripts: list[str] = [transcript]
+        else:
+            self._transcripts = list(transcript)
+        self._idx = 0
 
     def transcribe(self, audio: AudioBuffer) -> str:
         del audio  # unused; this is a fake backend
-        return self.transcript
+        out = self._transcripts[self._idx % len(self._transcripts)]
+        self._idx += 1
+        return out
