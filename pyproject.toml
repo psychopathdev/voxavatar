@@ -41,6 +41,9 @@ version = { attr = "voxavatar._version.__version__" }
 [tool.setuptools.packages.find]
 include = ["voxavatar*"]
 
+[tool.setuptools.package-data]
+voxavatar = ["py.typed"]
+
 [tool.ruff]
 line-length = 100
 target-version = "py310"
