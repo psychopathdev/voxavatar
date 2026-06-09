@@ -46,6 +46,16 @@ class Session:
         """The history in (user, assistant) tuple form, useful for LLM context."""
         return [(t.user, t.assistant) for t in self.turns]
 
+    def context_pairs(self, limit: int | None = None) -> list[tuple[str, str]]:
+        """Like :meth:`history_pairs` but capped to the most recent ``limit`` turns.
+
+        Falls back to ``max_history`` when ``limit`` is not given. This is what
+        you usually feed an LLM so the prompt stays within its context window.
+        """
+        pairs = self.history_pairs()
+        cap = limit if limit is not None else self.max_history
+        return pairs[-cap:] if cap is not None else pairs
+
     # ── Barge-in ────────────────────────────────────────────────────────────
     def cancel_current_turn(self) -> None:
         """Mark the in-flight turn as cancelled.
