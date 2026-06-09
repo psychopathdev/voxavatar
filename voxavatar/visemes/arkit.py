@@ -36,7 +36,6 @@ _OVR15_TO_ARKIT: dict[str, dict[str, float]] = {
 }
 
 
-def to_arkit_frames(timeline: VisemeTimeline, fps: int = 60) -> list[dict[str, float]]:
 def to_arkit_frames(
     timeline: VisemeTimeline, fps: int = 60, jaw_scale: float = 1.0
 ) -> list[dict[str, float]]:
