@@ -7,7 +7,7 @@ name = "voxavatar"
 description = "Voice-LLM digital human orchestration: ASR/LLM/TTS providers, phoneme-to-viseme timelines, streaming pipeline."
 readme = "README.md"
 license = { file = "LICENSE" }
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 dynamic = ["version"]
 authors = [{ name = "psychopath" }]
 keywords = ["voice", "llm", "digital-human", "avatar", "lip-sync", "viseme", "tts", "asr"]
@@ -21,13 +21,13 @@ include = ["voxavatar*"]
 
 [tool.ruff]
 line-length = 100
-target-version = "py39"
+target-version = "py310"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B"]
 
 [tool.mypy]
-python_version = "3.9"
+python_version = "3.10"
 strict = true
 warn_unused_configs = true
 warn_unreachable = true
