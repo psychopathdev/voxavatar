@@ -8,6 +8,19 @@ mouth shapes.
 
 from __future__ import annotations
 
+# Multi-character digraphs are matched first so that "sh", "ch", "th", "ng"
+# produce a single phoneme instead of two unrelated ones.
+_DIGRAPHS: dict[str, str] = {
+    "sh": "SH",
+    "ch": "CH",
+    "th": "TH",
+    "ph": "F",
+    "ng": "NG",
+    "ck": "K",
+    "qu": "K",
+    "wh": "W",
+}
+
 # Direct character → phoneme guesses for the easy cases.
 _LETTER_TO_PHONEME: dict[str, str] = {
     "a": "AA",
@@ -42,8 +55,19 @@ _LETTER_TO_PHONEME: dict[str, str] = {
 def g2p_word(word: str) -> list[str]:
     """Return the phonemes for a single word."""
     out: list[str] = []
-    for ch in word.lower():
-        ph = _LETTER_TO_PHONEME.get(ch)
+    s = word.lower()
+    i = 0
+    while i < len(s):
+        # Try a digraph at this position first.
+        if i + 1 < len(s):
+            dg = s[i : i + 2]
+            ph = _DIGRAPHS.get(dg)
+            if ph is not None:
+                out.append(ph)
+                i += 2
+                continue
+        ph = _LETTER_TO_PHONEME.get(s[i])
         if ph is not None:
             out.append(ph)
+        i += 1
     return out
