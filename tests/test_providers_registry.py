@@ -41,3 +41,7 @@ def test_duplicate_registration_raises() -> None:
 def test_list_is_sorted() -> None:
     names = registry.list_providers()
     assert names == sorted(names)
+
+
+def test_lookup_is_case_insensitive() -> None:
+    assert registry.get("ECHO_LLM") is registry.get("echo_llm")
