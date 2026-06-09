@@ -35,3 +35,30 @@ for seg in iter_segments(audio):
 
 trimmed = record_speech(audio)   # drop leading/trailing silence
 ```
+
+## Swapping in a real backend
+
+Wrap your model in a class that satisfies the relevant protocol, register it,
+then name it in the config:
+
+```python
+from collections.abc import Iterable, Iterator
+from voxavatar import Pipeline, PipelineConfig
+from voxavatar.providers.registry import register
+
+
+@register("my_llm")
+class MyLLM:
+    name = "my_llm"
+
+    def complete(self, prompt: str, history: Iterable[tuple[str, str]] = ()) -> Iterator[str]:
+        # call your real model here and yield tokens as they arrive
+        yield from my_model.stream(prompt)
+
+
+pipe = Pipeline(PipelineConfig(llm="my_llm"))
+```
+
+Nothing else in the pipeline changes — the registry resolves `"my_llm"` to your
+class at construction time. The same pattern works for `ASRProvider` and
+`TTSProvider`.
