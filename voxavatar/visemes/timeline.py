@@ -3,7 +3,11 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Iterable
 from dataclasses import asdict, dataclass, field
+
+from voxavatar.phonemes.g2p import Phoneme
+from voxavatar.visemes.mapping import phoneme_to_viseme, vowel_openness
 
 
 @dataclass(frozen=True)
@@ -63,3 +67,24 @@ class VisemeTimeline:
         timeline only need ``name``, ``start_s``, ``end_s``, ``intensity``.
         """
         return json.dumps({"visemes": [asdict(v) for v in self.visemes]}, indent=indent)
+
+
+def build_from_phonemes(phonemes: Iterable[Phoneme]) -> VisemeTimeline:
+    """Translate a phoneme sequence into a :class:`VisemeTimeline`.
+
+    Each phoneme becomes one viseme whose duration matches the phoneme's
+    duration. Vowels are intensity-scaled by :func:`vowel_openness` so that
+    stressed open vowels open the mouth wider than schwa or hesitations.
+    """
+    timeline = VisemeTimeline()
+    t = 0.0
+    for ph in phonemes:
+        viseme_name = phoneme_to_viseme(ph.symbol)
+        intensity = vowel_openness(ph.symbol) if viseme_name in {"aa", "E", "I", "O", "U"} else 1.0
+        if intensity == 0.0 and viseme_name in {"aa", "E", "I", "O", "U"}:
+            intensity = 0.8  # non-stress fallback for vowels
+        timeline.visemes.append(
+            Viseme(name=viseme_name, start_s=t, end_s=t + ph.duration_s, intensity=intensity)
+        )
+        t += ph.duration_s
+    return timeline
