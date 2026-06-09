@@ -6,7 +6,7 @@ import argparse
 
 from voxavatar.audio.wav import write_wav
 from voxavatar.phonemes.g2p import g2p
-from voxavatar.providers.registry import get
+from voxavatar.providers.registry import get, list_providers
 from voxavatar.visemes.timeline import build_from_phonemes
 
 
@@ -23,6 +23,13 @@ def _cmd_say(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_providers(args: argparse.Namespace) -> int:
+    del args
+    for name in list_providers():
+        print(name)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="voxavatar")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -32,6 +39,9 @@ def build_parser() -> argparse.ArgumentParser:
     say.add_argument("-o", "--out", default="out.wav")
     say.add_argument("--visemes", help="also write a viseme timeline JSON here")
     say.set_defaults(func=_cmd_say)
+
+    providers = sub.add_parser("providers", help="list registered providers")
+    providers.set_defaults(func=_cmd_providers)
 
     return parser
 
