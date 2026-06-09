@@ -81,3 +81,18 @@ def iter_segments(buf: AudioBuffer, cfg: VADConfig | None = None) -> Iterator[Sp
         end = frame_idx * frame_s
         if (end - seg_start) * 1000 >= cfg.min_speech_ms:
             yield SpeechEvent(start_s=seg_start, end_s=end)
+
+
+def record_speech(buf: AudioBuffer, cfg: VADConfig | None = None) -> AudioBuffer:
+    """Return the audio between the first and last detected speech segments.
+
+    A convenience around :func:`iter_segments` for the common "trim the
+    silence around an utterance" case. Returns an empty buffer if no speech
+    is found.
+    """
+    segments = list(iter_segments(buf, cfg))
+    if not segments:
+        return AudioBuffer(samples=(), sample_rate=buf.sample_rate)
+    start = int(segments[0].start_s * buf.sample_rate)
+    end = int(segments[-1].end_s * buf.sample_rate)
+    return AudioBuffer(samples=buf.samples[start:end], sample_rate=buf.sample_rate)
