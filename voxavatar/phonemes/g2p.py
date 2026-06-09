@@ -71,7 +71,7 @@ def g2p(text: str, default_duration: float = 0.08) -> list[Phoneme]:
     that makes the resulting viseme timeline feel more natural.
     """
     out: list[Phoneme] = []
-    for raw in text.split():
+    for raw in _expand_contractions(text).split():
         word = "".join(c for c in raw if c.isalpha())
         if not word:
             continue
@@ -80,6 +80,27 @@ def g2p(text: str, default_duration: float = 0.08) -> list[Phoneme]:
             out.append(Phoneme(symbol=sym, duration_s=dur))
         out.append(Phoneme(symbol="SIL", duration_s=default_duration * 0.5))
     return out
+
+
+#: Common English contractions, expanded so the G2P sees real words.
+_CONTRACTIONS: dict[str, str] = {
+    "don't": "do not",
+    "won't": "will not",
+    "can't": "can not",
+    "i'm": "i am",
+    "it's": "it is",
+    "you're": "you are",
+    "we're": "we are",
+    "they're": "they are",
+    "i've": "i have",
+    "i'll": "i will",
+    "let's": "let us",
+}
+
+
+def _expand_contractions(text: str) -> str:
+    words = text.split()
+    return " ".join(_CONTRACTIONS.get(w.lower(), w) for w in words)
 
 
 _VOWEL_SET = frozenset(
