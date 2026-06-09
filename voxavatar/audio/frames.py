@@ -8,7 +8,7 @@ from collections.abc import Iterator, Sequence
 from voxavatar.types import AudioBuffer
 
 
-def chunk(buf: AudioBuffer, frame_ms: int = 20, overlap_ms: int = 0) -> Iterator[AudioBuffer]:
+def iter_chunks(buf: AudioBuffer, frame_ms: int = 20, overlap_ms: int = 0) -> Iterator[AudioBuffer]:
     """Yield fixed-duration sub-buffers from ``buf``.
 
     The final chunk may be shorter than ``frame_ms`` if the buffer does not

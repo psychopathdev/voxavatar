@@ -15,7 +15,7 @@ from __future__ import annotations
 from collections.abc import Iterator
 from dataclasses import dataclass
 
-from voxavatar.audio.frames import chunk, rms
+from voxavatar.audio.frames import iter_chunks, rms
 from voxavatar.types import AudioBuffer, SpeechEvent
 
 _DEFAULT_FRAME_MS = 20
@@ -38,7 +38,7 @@ def is_speech(buf: AudioBuffer, cfg: VADConfig | None = None) -> bool:
     """Return True if any frame in ``buf`` is louder than the threshold."""
     cfg = cfg or VADConfig()
     voiced_ms = 0
-    for frame in chunk(buf, frame_ms=cfg.frame_ms):
+    for frame in iter_chunks(buf, frame_ms=cfg.frame_ms):
         if rms(frame.samples) >= cfg.threshold:
             voiced_ms += cfg.frame_ms
             if voiced_ms >= cfg.min_speech_ms:
@@ -60,7 +60,7 @@ def iter_segments(buf: AudioBuffer, cfg: VADConfig | None = None) -> Iterator[Sp
     seg_start = 0.0
     silence = 0
     frame_idx = 0
-    for frame in chunk(buf, frame_ms=cfg.frame_ms):
+    for frame in iter_chunks(buf, frame_ms=cfg.frame_ms):
         loud = rms(frame.samples) >= cfg.threshold
         t = frame_idx * frame_s
         if loud:
