@@ -17,9 +17,12 @@ from voxavatar.pipeline.events import (
     PipelineEvent,
     ResponseChunkEvent,
     TranscriptEvent,
+    VisemeEvent,
 )
+from voxavatar.phonemes.g2p import g2p
 from voxavatar.providers.registry import get
 from voxavatar.types import AudioBuffer
+from voxavatar.visemes.timeline import build_from_phonemes
 
 
 class Pipeline:
@@ -59,3 +62,6 @@ class Pipeline:
         yield ResponseChunkEvent(text=sentence, index=index)
         audio = self._tts.synthesize(sentence, sample_rate=self.config.sample_rate)
         yield AudioEvent(audio=audio, index=index)
+        if self.config.emit_visemes:
+            timeline = build_from_phonemes(g2p(sentence))
+            yield VisemeEvent(timeline=timeline, index=index)
