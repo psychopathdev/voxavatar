@@ -29,3 +29,27 @@ one-directional.
 2. **LLM** turns the transcript (plus history) into a streamed response.
 3. The **segmenter** chops that stream into sentences so TTS can start early.
 4. **TTS + visemes** turn each sentence into audio and a mouth-shape timeline.
+
+## Event flow
+
+`Pipeline.run(audio)` is a generator. For one utterance it emits, in order:
+
+```
+AudioBuffer
+   │  ASRProvider.transcribe
+   ▼
+TranscriptEvent ──► Session.add_user
+   │  LLMProvider.complete  (token stream)
+   ▼
+StreamSegmenter.feed ──► one sentence at a time
+   │
+   ├─► ResponseChunkEvent(text, index)
+   ├─► AudioEvent(audio, index)        # TTSProvider.synthesize
+   └─► VisemeEvent(timeline, index)    # build_from_phonemes(g2p(sentence))
+```
+
+Because the segmenter releases the first sentence as soon as it terminates,
+`AudioEvent #0` is emitted long before the LLM finishes — that early
+first-audio is what keeps the avatar feeling responsive. Per-chunk TTS/viseme
+failures are isolated as `ErrorEvent`s and do not abort the utterance.
+
