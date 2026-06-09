@@ -34,7 +34,9 @@ class VisemeTimeline:
     def duration_s(self) -> float:
         return self.visemes[-1].end_s if self.visemes else 0.0
 
-    def sample(self, t: float, attack_ms: float = 30.0, release_ms: float = 60.0) -> dict[str, float]:
+    def sample(
+        self, t: float, attack_ms: float = 30.0, release_ms: float = 60.0
+    ) -> dict[str, float]:
         """Return per-viseme weights at time ``t``.
 
         Returns a flat dict ``{viseme_name: weight}`` summing to ≤1. Visemes

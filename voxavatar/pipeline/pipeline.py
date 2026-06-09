@@ -11,6 +11,7 @@ from collections.abc import Iterator
 
 from voxavatar.dialogue.segmenter import StreamSegmenter
 from voxavatar.dialogue.session import Session
+from voxavatar.phonemes.g2p import g2p
 from voxavatar.pipeline.config import PipelineConfig
 from voxavatar.pipeline.events import (
     AudioEvent,
@@ -20,7 +21,6 @@ from voxavatar.pipeline.events import (
     TranscriptEvent,
     VisemeEvent,
 )
-from voxavatar.phonemes.g2p import g2p
 from voxavatar.providers.registry import get
 from voxavatar.types import AudioBuffer
 from voxavatar.visemes.timeline import build_from_phonemes
