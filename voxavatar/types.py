@@ -3,6 +3,14 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import TypeAlias
+
+#: A single PCM sample (signed 16-bit).
+Sample: TypeAlias = int
+#: A monotonic timestamp in seconds since the start of an utterance.
+Seconds: TypeAlias = float
+#: A floating-point weight in [0, 1].
+Weight: TypeAlias = float
 
 
 @dataclass(frozen=True)
@@ -13,9 +21,9 @@ class AudioBuffer:
     ``sample_rate`` is in Hz.
     """
 
-    samples: tuple[int, ...]
+    samples: tuple[Sample, ...]
     sample_rate: int
 
     @property
-    def duration_s(self) -> float:
+    def duration_s(self) -> Seconds:
         return len(self.samples) / float(self.sample_rate) if self.sample_rate else 0.0
