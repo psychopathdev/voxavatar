@@ -1,19 +1,34 @@
-"""Stdlib-only WAV reader/writer for mono PCM16."""
+"""Stdlib-only WAV reader/writer for mono PCM16.
+
+We intentionally support ONLY 16-bit signed PCM WAV files. Float-encoded WAV
+(WAVE_FORMAT_IEEE_FLOAT) is rejected up front rather than silently mis-decoded
+through :mod:`wave`'s integer interface — a corrupt-looking transcript is worse
+than a clear error message.
+"""
 
 from __future__ import annotations
 
 import wave
 
+from voxavatar.exceptions import AudioFormatError
 from voxavatar.types import AudioBuffer
 
 
 def read_wav(path: str) -> AudioBuffer:
-    """Read a mono PCM16 WAV file and return an :class:`AudioBuffer`."""
+    """Read a mono PCM16 WAV file and return an :class:`AudioBuffer`.
+
+    Raises :class:`AudioFormatError` for non-mono, non-PCM16, or float WAV files.
+    """
     with wave.open(path, "rb") as w:
         if w.getnchannels() != 1:
-            raise ValueError("only mono WAV files are supported")
+            raise AudioFormatError(f"expected mono, got {w.getnchannels()} channels")
         if w.getsampwidth() != 2:
-            raise ValueError("only 16-bit WAV files are supported")
+            raise AudioFormatError(
+                f"expected 16-bit PCM, got sampwidth={w.getsampwidth()} bytes"
+            )
+        comp = w.getcomptype()
+        if comp != "NONE":
+            raise AudioFormatError(f"expected uncompressed PCM, got comptype={comp!r}")
         n = w.getnframes()
         raw = w.readframes(n)
         samples = tuple(
