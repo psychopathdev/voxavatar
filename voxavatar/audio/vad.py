@@ -12,10 +12,11 @@ for noisier environments.
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from voxavatar.audio.frames import chunk, rms
-from voxavatar.types import AudioBuffer
+from voxavatar.types import AudioBuffer, SpeechEvent
 
 _DEFAULT_FRAME_MS = 20
 _DEFAULT_THRESHOLD = 0.02
@@ -45,3 +46,38 @@ def is_speech(buf: AudioBuffer, cfg: VADConfig | None = None) -> bool:
         else:
             voiced_ms = 0
     return False
+
+
+def iter_segments(buf: AudioBuffer, cfg: VADConfig | None = None) -> Iterator[SpeechEvent]:
+    """Yield contiguous speech segments from ``buf``.
+
+    Voiced frames separated by ≤ ``hangover_frames`` of silence are joined.
+    Segments shorter than ``min_speech_ms`` are dropped.
+    """
+    cfg = cfg or VADConfig()
+    frame_s = cfg.frame_ms / 1000.0
+    in_speech = False
+    seg_start = 0.0
+    silence = 0
+    frame_idx = 0
+    for frame in chunk(buf, frame_ms=cfg.frame_ms):
+        loud = rms(frame.samples) >= cfg.threshold
+        t = frame_idx * frame_s
+        if loud:
+            if not in_speech:
+                in_speech = True
+                seg_start = t
+            silence = 0
+        elif in_speech:
+            silence += 1
+            if silence > cfg.hangover_frames:
+                end = (frame_idx - silence + 1) * frame_s
+                if (end - seg_start) * 1000 >= cfg.min_speech_ms:
+                    yield SpeechEvent(start_s=seg_start, end_s=end)
+                in_speech = False
+                silence = 0
+        frame_idx += 1
+    if in_speech:
+        end = frame_idx * frame_s
+        if (end - seg_start) * 1000 >= cfg.min_speech_ms:
+            yield SpeechEvent(start_s=seg_start, end_s=end)
