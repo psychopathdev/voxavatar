@@ -56,6 +56,23 @@ def g2p_word(word: str) -> list[str]:
     """Return the phonemes for a single word."""
     out: list[str] = []
     s = word.lower()
+    # Silent-e heuristic: a trailing 'e' after a consonant lengthens the vowel
+    # and is itself silent (e.g. "bake", "cute"). Skip it before scanning.
+    if (
+        len(s) > 2
+        and s.endswith("e")
+        and s[-2] not in "aeiouy"
+        and any(c in "aeiouy" for c in s[:-1])
+    ):
+        s = s[:-1]
+    # Collapse double consonants ("better" -> "beter") so we don't emit two B's.
+    if len(s) >= 2:
+        collapsed = [s[0]]
+        for ch in s[1:]:
+            if ch == collapsed[-1] and ch not in "aeiouy":
+                continue
+            collapsed.append(ch)
+        s = "".join(collapsed)
     i = 0
     while i < len(s):
         # Try a digraph at this position first.
