@@ -36,6 +36,7 @@ class Pipeline:
         self._tts = get(self.config.tts)()
         self._session = Session()
         self._on_event: Callable[[PipelineEvent], None] | None = None
+        self.metrics: dict[str, int] = {"transcripts": 0, "chunks": 0, "audio": 0, "errors": 0}
 
     def on_event(self, callback: Callable[[PipelineEvent], None]) -> None:
         """Register a side-effect callback invoked for every emitted event.
@@ -53,6 +54,14 @@ class Pipeline:
         self._session.cancel_current_turn()
 
     def _publish(self, event: PipelineEvent) -> PipelineEvent:
+        if isinstance(event, TranscriptEvent):
+            self.metrics["transcripts"] += 1
+        elif isinstance(event, ResponseChunkEvent):
+            self.metrics["chunks"] += 1
+        elif isinstance(event, AudioEvent):
+            self.metrics["audio"] += 1
+        elif isinstance(event, ErrorEvent):
+            self.metrics["errors"] += 1
         if self._on_event is not None:
             self._on_event(event)
         return event
