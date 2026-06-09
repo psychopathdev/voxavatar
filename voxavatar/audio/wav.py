@@ -38,12 +38,19 @@ def read_wav(path: str) -> AudioBuffer:
 
 
 def write_wav(path: str, buf: AudioBuffer) -> None:
-    """Write ``buf`` to ``path`` as a mono PCM16 WAV."""
+    """Write ``buf`` to ``path`` as a mono PCM16 WAV.
+
+    Samples outside the signed-16-bit range are clamped rather than raising —
+    synthesizers occasionally overshoot and a hard crash here is unhelpful.
+    """
     with wave.open(path, "wb") as w:
         w.setnchannels(1)
         w.setsampwidth(2)
         w.setframerate(buf.sample_rate)
-        data = b"".join(int(s).to_bytes(2, "little", signed=True) for s in buf.samples)
+        data = b"".join(
+            max(-32768, min(32767, int(s))).to_bytes(2, "little", signed=True)
+            for s in buf.samples
+        )
         w.writeframes(data)
 
 
