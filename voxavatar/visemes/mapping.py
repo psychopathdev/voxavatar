@@ -8,7 +8,7 @@ pick the more visually distinctive one.
 
 from __future__ import annotations
 
-from voxavatar.phonemes.arpabet import SIL, strip_stress
+from voxavatar.phonemes.arpabet import SIL, is_stressed, strip_stress
 
 #: Phoneme → OVR15 viseme name.
 ARPABET_TO_OVR15: dict[str, str] = {
@@ -64,3 +64,33 @@ def phoneme_to_viseme(phoneme: str) -> str:
     Unknown phonemes map to ``"sil"``.
     """
     return ARPABET_TO_OVR15.get(strip_stress(phoneme), "sil")
+
+
+def vowel_openness(phoneme: str) -> float:
+    """Return how "open" a vowel is, in [0, 1].
+
+    Stressed vowels open the mouth wider — primary/secondary stress bumps the
+    intensity up by 20%. Useful as a weight when driving the OVR15 ``aa`` /
+    ARKit ``jawOpen`` blendshape.
+    """
+    bare = strip_stress(phoneme)
+    base = {
+        "AA": 1.00,
+        "AE": 0.90,
+        "AH": 0.55,
+        "AO": 0.85,
+        "AW": 0.95,
+        "AY": 0.85,
+        "EH": 0.65,
+        "ER": 0.50,
+        "EY": 0.60,
+        "IH": 0.45,
+        "IY": 0.35,
+        "OW": 0.70,
+        "OY": 0.80,
+        "UH": 0.45,
+        "UW": 0.50,
+    }.get(bare, 0.0)
+    if is_stressed(phoneme):
+        base = min(1.0, base * 1.2)
+    return base
