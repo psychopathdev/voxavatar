@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import argparse
-import sys
 
 from voxavatar.audio.wav import write_wav
+from voxavatar.phonemes.g2p import g2p
 from voxavatar.providers.registry import get
+from voxavatar.visemes.timeline import build_from_phonemes
 
 
 def _cmd_say(args: argparse.Namespace) -> int:
@@ -14,6 +15,11 @@ def _cmd_say(args: argparse.Namespace) -> int:
     buf = tts.synthesize(args.text)
     write_wav(args.out, buf)
     print(f"wrote {buf.duration_s:.2f}s of audio to {args.out}")
+    if args.visemes:
+        timeline = build_from_phonemes(g2p(args.text))
+        with open(args.visemes, "w") as fp:
+            fp.write(timeline.to_json())
+        print(f"wrote {len(timeline.visemes)} visemes to {args.visemes}")
     return 0
 
 
@@ -24,6 +30,7 @@ def build_parser() -> argparse.ArgumentParser:
     say = sub.add_parser("say", help="synthesize a WAV from text")
     say.add_argument("text")
     say.add_argument("-o", "--out", default="out.wav")
+    say.add_argument("--visemes", help="also write a viseme timeline JSON here")
     say.set_defaults(func=_cmd_say)
 
     return parser
