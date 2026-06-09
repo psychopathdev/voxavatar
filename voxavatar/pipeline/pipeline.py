@@ -44,6 +44,14 @@ class Pipeline:
         """
         self._on_event = callback
 
+    def cancel(self) -> None:
+        """Request that the in-flight utterance stop (barge-in).
+
+        ``run`` checks this between chunks and returns early; the underlying
+        session is reset so the next ``run`` starts clean.
+        """
+        self._session.cancel_current_turn()
+
     def _publish(self, event: PipelineEvent) -> PipelineEvent:
         if self._on_event is not None:
             self._on_event(event)
@@ -61,11 +69,15 @@ class Pipeline:
         response_parts: list[str] = []
         index = 0
         for token in self._llm.complete(transcript, self._session.history_pairs()):
+            if self._session.is_cancelled():
+                return
             for sentence in segmenter.feed(token):
                 response_parts.append(sentence)
                 yield from self._emit_chunk(sentence, index)
                 index += 1
         for sentence in segmenter.flush():
+            if self._session.is_cancelled():
+                return
             response_parts.append(sentence)
             yield from self._emit_chunk(sentence, index)
             index += 1
