@@ -43,3 +43,18 @@ def test_record_speech_trims_silence() -> None:
 def test_custom_threshold() -> None:
     quiet = AudioBuffer(_tone(SR, amp=500), SR)
     assert is_speech(quiet, VADConfig(threshold=0.5)) is False
+
+
+def test_hangover_joins_adjacent_voiced_frames() -> None:
+    # tone, a 40ms gap (< hangover), then tone again -> one joined segment.
+    gap = _silence(int(SR * 0.04))
+    buf = AudioBuffer(_tone(SR // 4) + gap + _tone(SR // 4), SR)
+    segments = list(iter_segments(buf, VADConfig(hangover_frames=5)))
+    assert len(segments) == 1
+
+
+def test_short_gap_below_min_speech_dropped() -> None:
+    # A 30ms blip is shorter than the 100ms min_speech default and is dropped.
+    buf = AudioBuffer(_silence(SR // 2) + _tone(int(SR * 0.03)) + _silence(SR // 2), SR)
+    assert list(iter_segments(buf)) == []
+
