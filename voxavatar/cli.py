@@ -49,7 +49,15 @@ def _cmd_providers(args: argparse.Namespace) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="voxavatar")
+    parser = argparse.ArgumentParser(
+        prog="voxavatar",
+        description="Voice-LLM digital human toolkit: synthesize speech and viseme timelines.",
+        epilog="Examples:\n"
+        "  voxavatar say 'hello there' -o hi.wav --visemes hi.json\n"
+        "  echo 'piped text' | voxavatar say - --arkit frames.csv\n"
+        "  voxavatar providers",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     parser.add_argument("-q", "--quiet", action="store_true", help="suppress status output")
     sub = parser.add_subparsers(dest="command", required=True)
 
