@@ -10,6 +10,9 @@ from __future__ import annotations
 
 from voxavatar.phonemes.arpabet import SIL, is_stressed, strip_stress
 
+#: Returned for any phoneme not present in the mapping table.
+UNKNOWN_VISEME: str = "sil"
+
 #: Phoneme → OVR15 viseme name.
 ARPABET_TO_OVR15: dict[str, str] = {
     # Vowels — chosen by mouth openness and lip rounding.
@@ -63,7 +66,7 @@ def phoneme_to_viseme(phoneme: str) -> str:
     Stress markers (``AA1``, ``IH2``…) are stripped automatically.
     Unknown phonemes map to ``"sil"``.
     """
-    return ARPABET_TO_OVR15.get(strip_stress(phoneme), "sil")
+    return ARPABET_TO_OVR15.get(strip_stress(phoneme), UNKNOWN_VISEME)
 
 
 def vowel_openness(phoneme: str) -> float:
