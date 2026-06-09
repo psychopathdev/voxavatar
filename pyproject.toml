@@ -13,6 +13,9 @@ authors = [{ name = "psychopath" }]
 keywords = ["voice", "llm", "digital-human", "avatar", "lip-sync", "viseme", "tts", "asr"]
 dependencies = []
 
+[project.scripts]
+voxavatar = "voxavatar.cli:main"
+
 [tool.setuptools.dynamic]
 version = { attr = "voxavatar._version.__version__" }
 
