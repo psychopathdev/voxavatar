@@ -14,12 +14,14 @@ def _cmd_say(args: argparse.Namespace) -> int:
     tts = get("sine_tts")()
     buf = tts.synthesize(args.text)
     write_wav(args.out, buf)
-    print(f"wrote {buf.duration_s:.2f}s of audio to {args.out}")
+    if not args.quiet:
+        print(f"wrote {buf.duration_s:.2f}s of audio to {args.out}")
     if args.visemes:
         timeline = build_from_phonemes(g2p(args.text))
         with open(args.visemes, "w") as fp:
             fp.write(timeline.to_json())
-        print(f"wrote {len(timeline.visemes)} visemes to {args.visemes}")
+        if not args.quiet:
+            print(f"wrote {len(timeline.visemes)} visemes to {args.visemes}")
     return 0
 
 
@@ -32,6 +34,7 @@ def _cmd_providers(args: argparse.Namespace) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="voxavatar")
+    parser.add_argument("-q", "--quiet", action="store_true", help="suppress status output")
     sub = parser.add_subparsers(dest="command", required=True)
 
     say = sub.add_parser("say", help="synthesize a WAV from text")
