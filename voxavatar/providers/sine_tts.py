@@ -13,6 +13,17 @@ from voxavatar.phonemes.g2p import g2p
 from voxavatar.providers.registry import register
 from voxavatar.types import AudioBuffer
 
+#: Rough first-formant (F1) frequencies for the OVR15 vowel visemes.
+#: Real formant values vary by speaker, but these give each vowel a
+#: distinguishable timbre so the output is at least informative.
+_VOWEL_F1: dict[str, float] = {
+    "aa": 730.0,
+    "E": 530.0,
+    "I": 270.0,
+    "O": 570.0,
+    "U": 300.0,
+}
+
 
 @register("sine_tts")
 class SineTTS:
@@ -22,11 +33,20 @@ class SineTTS:
         self.base_freq = base_freq
 
     def synthesize(self, text: str, sample_rate: int = 16_000) -> AudioBuffer:
+        from voxavatar.visemes.mapping import phoneme_to_viseme
+
         phonemes = g2p(text)
         samples: list[int] = []
         phase = 0.0
         for ph in phonemes:
-            freq = self.base_freq if ph.symbol != "SIL" else 0.0
+            viseme = phoneme_to_viseme(ph.symbol)
+            # Vowel formant; SIL is silent; consonants get the carrier.
+            if viseme in _VOWEL_F1:
+                freq = _VOWEL_F1[viseme]
+            elif ph.symbol == "SIL":
+                freq = 0.0
+            else:
+                freq = self.base_freq
             n = int(ph.duration_s * sample_rate)
             for _ in range(n):
                 if freq > 0:
