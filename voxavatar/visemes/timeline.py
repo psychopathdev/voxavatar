@@ -70,6 +70,27 @@ class VisemeTimeline:
         """
         return json.dumps({"visemes": [asdict(v) for v in self.visemes]}, indent=indent)
 
+    def coarticulate(self, blend: float = 0.25) -> VisemeTimeline:
+        """Return a copy with neighbouring visemes overlapping by ``blend``.
+
+        Real mouths anticipate the next shape and linger on the previous one;
+        a hard cut between visemes looks robotic. We nudge each viseme to start
+        a fraction of the *previous* viseme's tail early, which the
+        attack/release envelope in :meth:`sample` then cross-fades.
+        ``blend`` is clamped to [0, 0.5] to avoid reordering events.
+        """
+        blend = max(0.0, min(0.5, blend))
+        if blend == 0.0 or len(self.visemes) < 2:
+            return VisemeTimeline(visemes=list(self.visemes))
+        out: list[Viseme] = []
+        for i, v in enumerate(self.visemes):
+            start = v.start_s
+            if i > 0:
+                prev = self.visemes[i - 1]
+                start = max(prev.start_s, v.start_s - prev.duration_s * blend)
+            out.append(Viseme(name=v.name, start_s=start, end_s=v.end_s, intensity=v.intensity))
+        return VisemeTimeline(visemes=out)
+
 
 def build_from_phonemes(phonemes: Iterable[Phoneme]) -> VisemeTimeline:
     """Translate a phoneme sequence into a :class:`VisemeTimeline`.
