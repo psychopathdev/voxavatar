@@ -14,8 +14,8 @@ def resample(buf: AudioBuffer, target_rate: int) -> AudioBuffer:
     """Linearly resample ``buf`` to ``target_rate``."""
     if target_rate <= 0:
         raise ValueError("target_rate must be positive")
-    if target_rate == buf.sample_rate:
-        return buf
+    if target_rate == buf.sample_rate or not buf.samples:
+        return buf  # nothing to do
     src = buf.samples
     n_out = int(len(src) * target_rate / buf.sample_rate)
     ratio = (len(src) - 1) / max(1, n_out - 1) if n_out > 1 else 0.0
