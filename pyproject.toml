@@ -11,7 +11,26 @@ requires-python = ">=3.10"
 dynamic = ["version"]
 authors = [{ name = "psychopath" }]
 keywords = ["voice", "llm", "digital-human", "avatar", "lip-sync", "viseme", "tts", "asr"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Multimedia :: Sound/Audio :: Speech",
+    "Topic :: Scientific/Engineering :: Human Machine Interfaces",
+    "Typing :: Typed",
+]
 dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/psychopathdev/voxavatar"
+Repository = "https://github.com/psychopathdev/voxavatar"
+Issues = "https://github.com/psychopathdev/voxavatar/issues"
+Changelog = "https://github.com/psychopathdev/voxavatar/blob/main/CHANGELOG.md"
 
 [project.scripts]
 voxavatar = "voxavatar.cli:main"
