@@ -23,14 +23,26 @@ def split_sentences(text: str, first_strict: bool = True) -> list[str]:
     """
     out: list[str] = []
     buf: list[str] = []
-    for ch in text:
+    prev = ""
+    chars = list(text)
+    for i, ch in enumerate(chars):
         buf.append(ch)
         terminators = _RELAXED if (out or not first_strict) else _STRICT
         if ch in terminators:
+            nxt = chars[i + 1] if i + 1 < len(chars) else ""
+            # Ellipsis "..." — only break on the third dot.
+            if ch == "." and (prev == "." or nxt == "."):
+                prev = ch
+                continue
+            # "3.14" — don't split between digits.
+            if ch == "." and prev.isdigit() and nxt.isdigit():
+                prev = ch
+                continue
             joined = "".join(buf).strip()
             if joined:
                 out.append(joined)
             buf = []
+        prev = ch
     rem = "".join(buf).strip()
     if rem:
         out.append(rem)
