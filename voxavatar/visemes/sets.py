@@ -61,3 +61,38 @@ ARKIT_MOUTH_BLENDSHAPES: tuple[str, ...] = (
     "mouthUpperUpLeft",
     "mouthUpperUpRight",
 )
+
+
+#: The classic Preston Blair 10-shape set used by traditional 2D animators.
+#: Offered as an alternative to OVR15 for cartoon-style rigs.
+PRESTON_BLAIR: tuple[str, ...] = (
+    "rest",  # closed mouth
+    "AI",    # open vowels (a, i)
+    "E",     # spread
+    "O",     # rounded
+    "U",     # tight rounded (also "WQ")
+    "MBP",   # lips together
+    "FV",    # lip to teeth
+    "L",     # tongue tip
+    "etc",   # generic consonant (s, t, d, …)
+    "CDGKNRSThYZ",  # catch-all hard consonants
+)
+
+#: Map OVR15 → the nearest Preston Blair shape, for rigs authored the old way.
+OVR15_TO_PRESTON_BLAIR: dict[str, str] = {
+    "sil": "rest",
+    "PP": "MBP",
+    "FF": "FV",
+    "TH": "etc",
+    "DD": "etc",
+    "kk": "CDGKNRSThYZ",
+    "CH": "etc",
+    "SS": "etc",
+    "nn": "L",
+    "RR": "CDGKNRSThYZ",
+    "aa": "AI",
+    "E": "E",
+    "I": "AI",
+    "O": "O",
+    "U": "U",
+}
