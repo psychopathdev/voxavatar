@@ -13,13 +13,20 @@ _STRICT = ".!?;\n"
 _RELAXED = _STRICT + ",-—、。！？"
 
 
-def split_sentences(text: str) -> list[str]:
-    """One-shot split: emit on any strict terminator."""
+def split_sentences(text: str, first_strict: bool = True) -> list[str]:
+    """Two-tier sentence split.
+
+    When ``first_strict`` is true (the default), the very first segment must
+    end on a *strict* terminator; subsequent segments break on any *relaxed*
+    terminator. This matches the production behavior described in the
+    digital-human literature: low first-token latency, then short chunks.
+    """
     out: list[str] = []
     buf: list[str] = []
     for ch in text:
         buf.append(ch)
-        if ch in _STRICT:
+        terminators = _RELAXED if (out or not first_strict) else _STRICT
+        if ch in terminators:
             joined = "".join(buf).strip()
             if joined:
                 out.append(joined)
