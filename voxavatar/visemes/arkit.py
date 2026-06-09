@@ -9,6 +9,10 @@ animator can drive them separately.
 
 from __future__ import annotations
 
+import csv
+from typing import TextIO
+
+from voxavatar.visemes.sets import ARKIT_MOUTH_BLENDSHAPES
 from voxavatar.visemes.timeline import VisemeTimeline
 
 #: How each OVR15 viseme drives the ARKit mouth blendshapes.
@@ -47,3 +51,18 @@ def to_arkit_frames(timeline: VisemeTimeline, fps: int = 60) -> list[dict[str, f
                 weights[bs] = weights.get(bs, 0.0) + base * w
         frames.append(weights)
     return frames
+
+
+def write_arkit_csv(timeline: VisemeTimeline, fp: TextIO, fps: int = 60) -> None:
+    """Write a per-frame ARKit CSV ready for Unity / Unreal import.
+
+    Columns: ``frame, time_s, <blendshape>...`` — one row per frame.
+    Unused blendshapes are written as 0.0 so the column count is stable.
+    """
+    cols = ["frame", "time_s", *ARKIT_MOUTH_BLENDSHAPES]
+    w = csv.writer(fp)
+    w.writerow(cols)
+    for i, frame in enumerate(to_arkit_frames(timeline, fps=fps)):
+        row: list[float | int] = [i, i / float(fps)]
+        row.extend(round(frame.get(bs, 0.0), 4) for bs in ARKIT_MOUTH_BLENDSHAPES)
+        w.writerow(row)
