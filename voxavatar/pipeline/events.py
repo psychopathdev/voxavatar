@@ -49,3 +49,12 @@ class VisemeEvent(PipelineEvent):
 
     timeline: VisemeTimeline
     index: int
+
+
+@dataclass(frozen=True)
+class ErrorEvent(PipelineEvent):
+    """A recoverable error in one stage; the pipeline keeps going."""
+
+    stage: str
+    message: str
+    index: int = -1

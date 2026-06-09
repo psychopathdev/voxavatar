@@ -14,6 +14,7 @@ from voxavatar.dialogue.session import Session
 from voxavatar.pipeline.config import PipelineConfig
 from voxavatar.pipeline.events import (
     AudioEvent,
+    ErrorEvent,
     PipelineEvent,
     ResponseChunkEvent,
     TranscriptEvent,
@@ -58,10 +59,18 @@ class Pipeline:
         self._session.set_assistant(" ".join(response_parts))
 
     def _emit_chunk(self, sentence: str, index: int) -> Iterator[PipelineEvent]:
-        """Emit the response/audio/viseme events for one sentence."""
+        """Emit the response/audio/viseme events for one sentence.
+
+        TTS / viseme failures for a single chunk are isolated: we log via an
+        :class:`ErrorEvent` and continue with the next chunk rather than
+        tearing down the whole utterance.
+        """
         yield ResponseChunkEvent(text=sentence, index=index)
-        audio = self._tts.synthesize(sentence, sample_rate=self.config.sample_rate)
-        yield AudioEvent(audio=audio, index=index)
-        if self.config.emit_visemes:
-            timeline = build_from_phonemes(g2p(sentence))
-            yield VisemeEvent(timeline=timeline, index=index)
+        try:
+            audio = self._tts.synthesize(sentence, sample_rate=self.config.sample_rate)
+            yield AudioEvent(audio=audio, index=index)
+            if self.config.emit_visemes:
+                timeline = build_from_phonemes(g2p(sentence))
+                yield VisemeEvent(timeline=timeline, index=index)
+        except Exception as exc:  # noqa: BLE001 - stage isolation is intentional
+            yield ErrorEvent(stage="tts", message=str(exc), index=index)
