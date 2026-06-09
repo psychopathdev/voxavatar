@@ -30,11 +30,17 @@ def register(name: str) -> Callable[[type[T]], type[T]]:
 
 
 def get(name: str) -> Any:
-    """Look up a previously-registered provider class."""
-    try:
+    """Look up a previously-registered provider class.
+
+    Lookup is case-insensitive so ``get("Echo_LLM")`` finds ``echo_llm``.
+    """
+    if name in _PROVIDERS:
         return _PROVIDERS[name]
-    except KeyError as exc:
-        raise ProviderNotFound(name) from exc
+    lowered = name.lower()
+    for key, value in _PROVIDERS.items():
+        if key.lower() == lowered:
+            return value
+    raise ProviderNotFound(name)
 
 
 def list_providers() -> list[str]:
