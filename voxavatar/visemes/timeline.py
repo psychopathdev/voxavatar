@@ -91,6 +91,26 @@ class VisemeTimeline:
             out.append(Viseme(name=v.name, start_s=start, end_s=v.end_s, intensity=v.intensity))
         return VisemeTimeline(visemes=out)
 
+    def merge(self, other: VisemeTimeline, gap_s: float = 0.0) -> VisemeTimeline:
+        """Concatenate ``other`` after this timeline, offset by its duration.
+
+        Useful for stitching per-sentence timelines into one stream — e.g. when
+        the pipeline emits a :class:`VisemeEvent` per sentence and a consumer
+        wants the whole utterance as a single track.
+        """
+        offset = self.duration_s + gap_s
+        merged = list(self.visemes)
+        for v in other.visemes:
+            merged.append(
+                Viseme(
+                    name=v.name,
+                    start_s=v.start_s + offset,
+                    end_s=v.end_s + offset,
+                    intensity=v.intensity,
+                )
+            )
+        return VisemeTimeline(visemes=merged)
+
 
 def build_from_phonemes(phonemes: Iterable[Phoneme]) -> VisemeTimeline:
     """Translate a phoneme sequence into a :class:`VisemeTimeline`.
