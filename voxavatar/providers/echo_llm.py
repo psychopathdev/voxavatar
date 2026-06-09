@@ -21,5 +21,4 @@ class EchoLLM:
     def complete(self, prompt: str, history: Iterable[tuple[str, str]] = ()) -> Iterator[str]:
         del history  # unused
         # Stream token-by-token so callers exercise the streaming path.
-        for token in (self.prefix + prompt).split(" "):
-            yield token + " "
+        yield from (token + " " for token in (self.prefix + prompt).split(" "))
