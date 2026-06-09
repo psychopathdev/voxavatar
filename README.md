@@ -13,11 +13,24 @@ It does not ship its own ASR/LLM/TTS models. Instead it gives you:
 - clean **provider protocols** (`ASRProvider`, `LLMProvider`, `TTSProvider`) and
   a registry, so real backends drop in behind a stable interface;
 - a streaming **pipeline** that turns one user utterance into a stream of
-  transcript → response → audio → **viseme** events;
+  transcript → response → audio → **viseme** events, emitting the first audio
+  as soon as the first sentence is ready;
 - a real grapheme→phoneme→**viseme timeline** generator (Oculus OVR15 visemes,
   with an ARKit 52-blendshape exporter for Unity/Unreal);
+- an energy-based **VAD** and a conversation **session** with barge-in;
 - deterministic **reference backends** so the whole thing runs and tests
   offline, with no API keys and nothing to download.
+
+## Features at a glance
+
+| area | what you get |
+|------|--------------|
+| Providers | typed protocols + a case-insensitive registry |
+| Pipeline  | streaming events, sentence segmentation, per-stage error isolation, metrics |
+| Visemes   | OVR15 mapping, attack/release envelope, co-articulation, ARKit CSV export |
+| Audio     | PCM16 WAV I/O, framing, RMS, energy VAD + endpointing, linear resample |
+| Phonemes  | rule-based G2P with digraphs, silent-e, and contraction handling |
+| CLI       | `voxavatar say` / `voxavatar providers` |
 
 ## Install
 
