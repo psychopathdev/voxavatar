@@ -37,7 +37,15 @@ _OVR15_TO_ARKIT: dict[str, dict[str, float]] = {
 
 
 def to_arkit_frames(timeline: VisemeTimeline, fps: int = 60) -> list[dict[str, float]]:
-    """Sample ``timeline`` at ``fps`` and return per-frame ARKit weights."""
+def to_arkit_frames(
+    timeline: VisemeTimeline, fps: int = 60, jaw_scale: float = 1.0
+) -> list[dict[str, float]]:
+    """Sample ``timeline`` at ``fps`` and return per-frame ARKit weights.
+
+    ``jaw_scale`` amplifies the ``jawOpen`` channel — open vowels already carry
+    a higher sampled weight (see ``vowel_openness``), and a scale > 1 lets rigs
+    with a conservative jaw range still read as fully open on ``aa`` / ``O``.
+    """
     if fps <= 0:
         raise ValueError("fps must be positive")
     n_frames = max(1, int(timeline.duration_s * fps))
@@ -48,7 +56,8 @@ def to_arkit_frames(timeline: VisemeTimeline, fps: int = 60) -> list[dict[str, f
         for name, w in timeline.sample(t).items():
             contrib = _OVR15_TO_ARKIT.get(name, {})
             for bs, base in contrib.items():
-                weights[bs] = weights.get(bs, 0.0) + base * w
+                scale = jaw_scale if bs == "jawOpen" else 1.0
+                weights[bs] = min(1.0, weights.get(bs, 0.0) + base * w * scale)
         frames.append(weights)
     return frames
 
