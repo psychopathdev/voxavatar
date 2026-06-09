@@ -8,11 +8,12 @@ callers look up implementations by name.
 from __future__ import annotations
 
 from collections.abc import Iterable, Iterator
-from typing import Protocol
+from typing import Protocol, runtime_checkable
 
 from voxavatar.types import AudioBuffer
 
 
+@runtime_checkable
 class ASRProvider(Protocol):
     """Synchronous speech-recognition backend."""
 
@@ -23,6 +24,7 @@ class ASRProvider(Protocol):
         ...
 
 
+@runtime_checkable
 class LLMProvider(Protocol):
     """A chat-completion style language-model backend."""
 
@@ -33,6 +35,7 @@ class LLMProvider(Protocol):
         ...
 
 
+@runtime_checkable
 class TTSProvider(Protocol):
     """A text-to-speech synthesizer."""
 
