@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import sys
 
 from voxavatar.audio.wav import write_wav
 from voxavatar.phonemes.g2p import g2p
@@ -10,14 +11,22 @@ from voxavatar.providers.registry import get, list_providers
 from voxavatar.visemes.timeline import build_from_phonemes
 
 
+def _read_text(text: str) -> str:
+    """Return ``text``, or stdin contents when ``text`` is ``-``."""
+    if text == "-":
+        return sys.stdin.read().strip()
+    return text
+
+
 def _cmd_say(args: argparse.Namespace) -> int:
     tts = get("sine_tts")()
-    buf = tts.synthesize(args.text)
+    spoken = _read_text(args.text)
+    buf = tts.synthesize(spoken)
     write_wav(args.out, buf)
     if not args.quiet:
         print(f"wrote {buf.duration_s:.2f}s of audio to {args.out}")
     if args.visemes:
-        timeline = build_from_phonemes(g2p(args.text))
+        timeline = build_from_phonemes(g2p(spoken))
         with open(args.visemes, "w") as fp:
             fp.write(timeline.to_json())
         if not args.quiet:
